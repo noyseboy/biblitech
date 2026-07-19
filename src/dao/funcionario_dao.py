@@ -6,11 +6,19 @@ class FuncionarioDAO:
     def insert(self, funcionario: Funcionario):
         conn = get_connection()
         cur = conn.cursor()
-        cur.execute("""
-            INSERT INTO funcionario (matricula, nome, salario, cargo)
-            VALUES (%s, %s, %s, %s)
-        """, (funcionario.matricula, funcionario.nome,
-              funcionario.salario, funcionario.cargo))
+        if funcionario.matricula:
+            cur.execute("""
+                INSERT INTO funcionario (matricula, nome, salario, cargo)
+                VALUES (%s, %s, %s, %s)
+            """, (funcionario.matricula, funcionario.nome,
+                  funcionario.salario, funcionario.cargo))
+        else:
+            cur.execute("""
+                INSERT INTO funcionario (nome, salario, cargo)
+                VALUES (%s, %s, %s)
+                RETURNING matricula
+            """, (funcionario.nome, funcionario.salario, funcionario.cargo))
+            funcionario.matricula = cur.fetchone()[0]
         conn.commit()
         cur.close()
         conn.close()

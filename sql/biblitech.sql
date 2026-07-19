@@ -28,8 +28,10 @@ CREATE TABLE telefone (
     FOREIGN KEY (cpf) REFERENCES usuario(cpf)
 );
 
+CREATE SEQUENCE funcionario_seq START 1;
+
 CREATE TABLE funcionario (
-    matricula VARCHAR(20) PRIMARY KEY,
+    matricula VARCHAR(20) PRIMARY KEY DEFAULT ('F' || LPAD(nextval('funcionario_seq')::TEXT, 3, '0')),
     nome VARCHAR(100) NOT NULL,
     salario DECIMAL(10,2) NOT NULL,
     cargo VARCHAR(50) NOT NULL
