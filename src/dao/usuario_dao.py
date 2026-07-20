@@ -48,9 +48,28 @@ class UsuarioDAO:
         cur.close()
         conn.close()
 
+    def get_all_with_telefones(self):
+        conn = get_connection()
+        cur = conn.cursor()
+        cur.execute("""
+            SELECT u.cpf, u.nome, u.data_nascimento, u.rua, u.numero, u.bairro, u.cep,
+                   t.numero_telefone
+            FROM usuario u
+            LEFT JOIN telefone t ON u.cpf = t.cpf
+            ORDER BY u.nome
+        """)
+        rows = cur.fetchall()
+        cur.close()
+        conn.close()
+        return rows
+
     def delete(self, cpf: str):
         conn = get_connection()
         cur = conn.cursor()
+        cur.execute("DELETE FROM multa WHERE id_emprestimo IN (SELECT id_emprestimo FROM emprestimo WHERE cpf = %s)", (cpf,))
+        cur.execute("DELETE FROM contem WHERE id_emprestimo IN (SELECT id_emprestimo FROM emprestimo WHERE cpf = %s)", (cpf,))
+        cur.execute("DELETE FROM emprestimo WHERE cpf = %s", (cpf,))
+        cur.execute("DELETE FROM telefone WHERE cpf = %s", (cpf,))
         cur.execute("DELETE FROM usuario WHERE cpf = %s", (cpf,))
         conn.commit()
         cur.close()

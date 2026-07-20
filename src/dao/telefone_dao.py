@@ -32,13 +32,13 @@ class TelefoneDAO:
         conn.close()
         return [Telefone(*row) for row in rows]
 
-    def update(self, telefone_antigo: Telefone, telefone_novo: str):
+    def update(self, cpf: str, numero_antigo: str, numero_novo: str):
         conn = get_connection()
         cur = conn.cursor()
         cur.execute("""
             UPDATE telefone SET numero_telefone = %s
             WHERE cpf = %s AND numero_telefone = %s
-        """, (telefone_novo, telefone_antigo.cpf, telefone_antigo.numero_telefone))
+        """, (numero_novo, cpf, numero_antigo))
         conn.commit()
         cur.close()
         conn.close()

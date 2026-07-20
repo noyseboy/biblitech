@@ -48,6 +48,10 @@ class FornecedorDAO:
     def delete(self, cnpj: str):
         conn = get_connection()
         cur = conn.cursor()
+        cur.execute("DELETE FROM contem WHERE isbn IN (SELECT isbn FROM livro WHERE cnpj = %s)", (cnpj,))
+        cur.execute("DELETE FROM autor WHERE isbn IN (SELECT isbn FROM livro WHERE cnpj = %s)", (cnpj,))
+        cur.execute("DELETE FROM categoria WHERE isbn IN (SELECT isbn FROM livro WHERE cnpj = %s)", (cnpj,))
+        cur.execute("DELETE FROM livro WHERE cnpj = %s", (cnpj,))
         cur.execute("DELETE FROM fornecedor WHERE cnpj = %s", (cnpj,))
         conn.commit()
         cur.close()

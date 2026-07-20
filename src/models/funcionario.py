@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 @dataclass
 class Funcionario:
-    matricula: str
+    matricula: int
     nome: str
     salario: float
     cargo: str

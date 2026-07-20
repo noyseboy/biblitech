@@ -11,4 +11,4 @@ class Emprestimo:
     data_devolucao_prevista: date
     data_retirada: date
     cpf: str
-    matricula: str
+    matricula: int

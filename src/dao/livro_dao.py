@@ -69,6 +69,9 @@ class LivroDAO:
     def delete(self, isbn: str):
         conn = get_connection()
         cur = conn.cursor()
+        cur.execute("DELETE FROM contem WHERE isbn = %s", (isbn,))
+        cur.execute("DELETE FROM autor WHERE isbn = %s", (isbn,))
+        cur.execute("DELETE FROM categoria WHERE isbn = %s", (isbn,))
         cur.execute("DELETE FROM livro WHERE isbn = %s", (isbn,))
         conn.commit()
         cur.close()

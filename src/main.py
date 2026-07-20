@@ -79,6 +79,9 @@ def inserir_usuario():
     cep = so_digitos(input("CEP: "))
     u = Usuario(cpf, nome, parse_data(data_nasc), rua, numero, bairro, cep)
     UsuarioDAO().insert(u)
+    tel = so_digitos(input("Telefone: "))
+    if tel:
+        TelefoneDAO().insert(Telefone(cpf, tel))
     print("Usuario inserido com sucesso!")
 
 
@@ -97,6 +100,14 @@ def atualizar_usuario():
     u.bairro = input(f"Bairro [{u.bairro}]: ") or u.bairro
     u.cep = so_digitos(input(f"CEP [{u.cep}]: ")) or u.cep
     dao.update(u)
+    tels = TelefoneDAO().get_by_cpf(cpf)
+    tel_atual = tels[0].numero_telefone if tels else ""
+    novo_tel = so_digitos(input(f"Telefone [{tel_atual}]: "))
+    if novo_tel:
+        if tels:
+            TelefoneDAO().update(cpf, tels[0].numero_telefone, novo_tel)
+        else:
+            TelefoneDAO().insert(Telefone(cpf, novo_tel))
     print("Usuario atualizado!")
 
 
@@ -110,9 +121,28 @@ def crud_usuario():
     while True:
         op = menu_crud("Usuario", "CPF")
         if op == "1":
-            listar(UsuarioDAO().get_all, "USUARIOS",
-                   [("CPF", "cpf"), ("Nome", "nome"), ("Nascimento", "data_nascimento"),
-                     ("Rua", "rua"), ("Numero", "numero"), ("Bairro", "bairro")])
+            rows = UsuarioDAO().get_all_with_telefones()
+            if not rows:
+                print("Nenhum usuario encontrado.")
+            else:
+                print("\nUSUARIOS")
+                print("-" * 80)
+                agrupado = {}
+                for row in rows:
+                    cpf = row[0]
+                    if cpf not in agrupado:
+                        agrupado[cpf] = {
+                            "cpf": cpf, "nome": row[1], "nasc": row[2],
+                            "rua": row[3], "numero": row[4], "bairro": row[5],
+                            "tels": []
+                        }
+                    if row[7]:
+                        agrupado[cpf]["tels"].append(row[7])
+                for u in agrupado.values():
+                    tels_str = ", ".join(u["tels"]) if u["tels"] else "-"
+                    print(f"CPF={u['cpf']} | Nome={u['nome']} | Nasc={u['nasc']}")
+                    print(f"  Endereco: {u['rua']}, {u['numero']}, {u['bairro']} | Telefones: {tels_str}")
+                    print("-" * 80)
         elif op == "2":
             cpf = so_digitos(input("CPF: "))
             u = UsuarioDAO().get_by_cpf(cpf)
@@ -135,7 +165,7 @@ def inserir_funcionario():
     nome = input("Nome: ")
     salario = float(input("Salario: "))
     cargo = input("Cargo: ")
-    f = Funcionario("", nome, salario, cargo)
+    f = Funcionario(0, nome, salario, cargo)
     FuncionarioDAO().insert(f)
     print(f"Funcionario inserido! Matricula: {f.matricula}")
 
@@ -148,7 +178,7 @@ def crud_funcionario():
                    [("Matricula", "matricula"), ("Nome", "nome"),
                     ("Salario", "salario"), ("Cargo", "cargo")])
         elif op == "2":
-            mat = input("Matricula: ").upper()
+            mat = int(input("Matricula: "))
             f = FuncionarioDAO().get_by_matricula(mat)
             if f:
                 print(vars(f))
@@ -157,7 +187,7 @@ def crud_funcionario():
         elif op == "3":
             inserir_funcionario()
         elif op == "4":
-            mat = input("Matricula: ").upper()
+            mat = int(input("Matricula: "))
             dao = FuncionarioDAO()
             f = dao.get_by_matricula(mat)
             if not f:
@@ -169,7 +199,7 @@ def crud_funcionario():
             dao.update(f)
             print("Atualizado!")
         elif op == "5":
-            mat = input("Matricula: ").upper()
+            mat = int(input("Matricula: "))
             FuncionarioDAO().delete(mat)
             print("Excluido!")
         elif op == "6":
@@ -285,7 +315,7 @@ def crud_fornecedor():
 def inserir_emprestimo():
     print("\n--- Novo Emprestimo ---")
     cpf = so_digitos(input("CPF do usuario: "))
-    mat = input("Matricula do funcionario: ").upper()
+    mat = int(input("Matricula do funcionario: "))
     data_ret = input("Data retirada (DD/MM/AAAA): ")
     data_prev = input("Data devolucao prevista (DD/MM/AAAA): ")
     isbns = [i.strip() for i in input("ISBNs dos livros (separados por virgula): ").split(",") if i.strip()]
